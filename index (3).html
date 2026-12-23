@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Military Clash by Bengali Boy | Military Statistics and Defence Analysis</title>
+<meta name="description" content="Country military profiles, sourced defence statistics, two-country comparison, equipment library and defence news.">
+<meta property="og:type" content="website"><meta property="og:title" content="Military Clash by Bengali Boy">
+<meta property="og:description" content="Understanding global military power with sourced data.">
+<meta property="og:url" content="https://rokkonuddi-maker.github.io/military-clashbd/">
+<link rel="canonical" href="https://rokkonuddi-maker.github.io/military-clashbd/">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="logo" href="#home">MILITARY CLASH<small>BY BENGALI BOY</small></a>
+<button id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav id="nav"><a href="#home">Home</a><a href="#countries">Countries</a><a href="#compare">Compare</a><a href="#equipment">Equipment</a><a href="#news">Defence News</a><a href="#about">About</a></nav>
+</div></header>
+<main>
+<div id="home" class="hero"><div class="wrap">
+<h1>Understanding global military power</h1>
+<p>Explore military capabilities, defence technology, global armed forces, and strategic comparisons.</p>
+<a class="btn" href="#countries">Explore countries</a> <a class="btn ghost" href="#compare">Compare military power</a>
+<p id="credit" class="meta"></p></div></div>
+<section class="wrap"><h2>Global overview</h2><div id="stats" class="grid"></div></section>
+<section class="wrap" id="countries"><h2>Countries</h2>
+<div class="controls"><input id="search" type="search" placeholder="Search country" aria-label="Search country"><select id="region" aria-label="Region"></select></div>
+<p id="status" role="status">Loading World Bank data…</p>
+<div id="list" class="grid"></div><div id="profile" aria-live="polite"></div></section>
+<section class="wrap" id="compare"><h2>Compare two countries</h2>
+<div class="controls"><select id="a" aria-label="First country"></select><select id="b" aria-label="Second country"></select></div>
+<div id="result"></div>
+<div class="grid wide"><figure><canvas id="c1"></canvas></figure><figure><canvas id="c2"></canvas></figure></div>
+<p class="note">Figures alone do not decide who would win. Readiness, technology, training, logistics, doctrine, intelligence and operational effectiveness all matter.</p></section>
+<section class="wrap"><h2>Data charts</h2><div class="grid wide"><figure><canvas id="c3"></canvas></figure><figure><canvas id="c4"></canvas></figure></div>
+<p class="meta">Source: World Bank indicators (spending from SIPRI, personnel from IISS). Years are shown beside each country. Air, land and naval charts are not shown because no free, verified dataset is connected.</p></section>
+<section class="wrap" id="equipment"><h2>Equipment library</h2>
+<p>Air power, land forces, naval forces, missile systems and defence technology.</p>
+<div class="controls"><input id="eqSearch" type="search" placeholder="Search equipment" aria-label="Search equipment"><select id="eqCat" aria-label="Category"></select></div>
+<div id="eqList" class="grid"></div><div id="eqDetail" aria-live="polite"></div></section>
+<section class="wrap" id="news"><h2>Defence news</h2><p class="meta">Manually maintained editorial updates.</p><div id="newsList" class="grid"></div></section>
+<section class="wrap" id="support"><h2>Support us</h2><p>Follow and share Military Clash to help the project grow.</p><div id="adSlot" hidden></div></section>
+<section class="wrap" id="about"><h2>About</h2>
+<p>Military Clash by Bengali Boy is an independent military information and defence analysis platform dedicated to making global military capabilities, defence technology, and geopolitical developments easier to explore and understand.</p>
+<h3>Methodology and sources</h3>
+<p>Country spending and personnel load from the <a href="https://data.worldbank.org/indicator/MS.MIL.XPND.CD">World Bank expenditure</a> and <a href="https://data.worldbank.org/indicator/MS.MIL.TOTL.P1">personnel</a> indicators. Personnel totals can include paramilitary forces. The world spending total is from <a href="https://www.sipri.org/publications/2026/sipri-fact-sheets/trends-world-military-expenditure-2025">SIPRI</a>. Country and equipment summaries come from Wikipedia.</p>
+<h3>Disclaimer</h3>
+<p>Military statistics may be estimates. Availability, year and reliability vary by country. N/A means no verified figure is connected, not zero. Flags are from flagcdn.com. Check each image’s licence at its source before reusing it.</p>
+<h3>Contact</h3>
+<p><a href="mailto:bengaliboy710@gmail.com">bengaliboy710@gmail.com</a><br><a href="https://www.facebook.com/share/1ERj9QNzq3/">Facebook</a><br><a href="https://www.tiktok.com/@bengaliboy71">TikTok</a></p></section>
+</main>
+<footer><div class="wrap">Military Clash by Bengali Boy</div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="script.js"></script>
+</body></html>
