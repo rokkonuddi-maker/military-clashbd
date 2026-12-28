@@ -1,207 +1,387 @@
 "use strict";
-// ===== Settings: fill these in =====
+
+/*
+ * Military Clash — Stage 2 foundation
+ * Important: the country figures below are inherited from the previous site
+ * dataset and are displayed with their existing source notes. Verify each
+ * original publication and reporting definition before treating them as final.
+ * Unknown inventory fields remain null. No values are fabricated.
+ */
+
 const CONFIG = {
-  AD_UNIT: "",        // Google Ad Manager rewarded ad unit path, e.g. "/1234567/rewarded"
-  SUPPORT_URL: "",    // voluntary support page (https://...)
+  SUPPORT_URL: "",
   CONTACT_EMAIL: ""
 };
 
-// ===== Data (null = "Data unavailable") =====
-const SIPRI = "https://www.sipri.org/publications/2026/sipri-fact-sheets/trends-world-military-expenditure-2025";
-const ORBIS = "https://learnorbis.com/world/rankings/military-spending";
-const IISS = "https://en.wikipedia.org/wiki/List_of_countries_by_number_of_military_and_paramilitary_personnel";
-const BUDGET = (v, url = SIPRI, label = "SIPRI") => ({v, url, label, year:"2025", checked:"23 Dec 2026"});
-const STAFF = v => ({v, url:IISS, label:"IISS via Wikipedia", year:"IISS 2024–2026 editions", checked:"Page copy of 30 Nov 2026"});
+const SOURCES = {
+  sipri: "https://www.sipri.org/publications/2026/sipri-fact-sheets/trends-world-military-expenditure-2025",
+  orbis: "https://learnorbis.com/world/rankings/military-spending",
+  personnel: "https://en.wikipedia.org/wiki/List_of_countries_by_number_of_military_and_paramilitary_personnel"
+};
 
-// To add a country, copy one line and replace every value and source.
+const checkedDate = "23 Dec 2026";
+const budget = (value, url = SOURCES.sipri, label = "SIPRI") => ({
+  value, unit: "US$ billion", url, label, year: "2025", checked: checkedDate
+});
+const staff = (value) => ({
+  value, unit: "people", url: SOURCES.personnel,
+  label: "IISS figures as listed on Wikipedia",
+  year: "IISS 2024–2026 editions", checked: "Page copy of 30 Nov 2026"
+});
+
+/*
+ * This is deliberately a small, transparent starter dataset.
+ * Do not interpret the entries as a complete global ranking.
+ * A zero is only used where the existing dataset explicitly supplied zero;
+ * it should be rechecked before publication.
+ */
 const COUNTRIES = [
- {name:"Bangladesh",code:"BD",flag:"🇧🇩",region:"South Asia",budget:BUDGET(3.8,ORBIS,"SIPRI via Orbis"),active:STAFF(171250),reserve:STAFF(0)},
- {name:"China",code:"CN",flag:"🇨🇳",region:"East Asia",budget:{...BUDGET(336),label:"SIPRI estimate"},active:STAFF(2035000),reserve:STAFF(510000)},
- {name:"India",code:"IN",flag:"🇮🇳",region:"South Asia",budget:BUDGET(92.1),active:STAFF(1500700),reserve:STAFF(1155000)},
- {name:"Pakistan",code:"PK",flag:"🇵🇰",region:"South Asia",budget:BUDGET(11.9),active:STAFF(660000),reserve:STAFF(550000)},
- {name:"United States",code:"US",flag:"🇺🇸",region:"North America",budget:BUDGET(954),active:STAFF(1340150),reserve:STAFF(804800)}
+  { name: "Bangladesh", code: "BD", flag: "🇧🇩", region: "South Asia",
+    budget: { ...budget(3.8, SOURCES.orbis, "SIPRI via Orbis"), year: "2025" },
+    active: staff(171250), reserve: null },
+  { name: "China", code: "CN", flag: "🇨🇳", region: "East Asia",
+    budget: { ...budget(336), label: "SIPRI estimate" },
+    active: staff(2035000), reserve: staff(510000) },
+  { name: "India", code: "IN", flag: "🇮🇳", region: "South Asia",
+    budget: budget(92.1), active: staff(1500700), reserve: staff(1155000) },
+  { name: "Pakistan", code: "PK", flag: "🇵🇰", region: "South Asia",
+    budget: budget(11.9), active: staff(660000), reserve: staff(550000) },
+  { name: "United States", code: "US", flag: "🇺🇸", region: "North America",
+    budget: budget(954), active: staff(1340150), reserve: staff(804800) }
 ];
+
 const FIELDS = [
- ["budget","Defence expenditure"],["active","Active personnel"],["reserve","Reserve personnel"],
- ["aircraft","Aircraft inventory"],["fighters","Fighter aircraft"],["transport","Transport aircraft"],["helicopters","Helicopters"],
- ["tanks","Tanks"],["armoured","Armoured vehicles"],["vessels","Naval vessels"],["submarines","Submarines"]
+  ["budget", "Defence expenditure"],
+  ["active", "Active personnel"],
+  ["reserve", "Reserve personnel"],
+  ["aircraft", "Aircraft inventory"],
+  ["fighters", "Fighter aircraft"],
+  ["transport", "Transport aircraft"],
+  ["helicopters", "Helicopters"],
+  ["tanks", "Tanks"],
+  ["armoured", "Armoured vehicles"],
+  ["vessels", "Naval vessels"],
+  ["submarines", "Submarines"]
 ];
-const EQUIPMENT = [ // [category, name, Wikipedia title, origin, maker]
- ["Fighter aircraft","F-16","General Dynamics F-16 Fighting Falcon","United States","General Dynamics / Lockheed Martin"],
- ["Bombers","B-52","Boeing B-52 Stratofortress","United States","Boeing"],
- ["Transport aircraft","C-130J","Lockheed Martin C-130J Super Hercules","United States","Lockheed Martin"],
- ["Helicopters","Mi-17","Mil Mi-17","Soviet Union / Russia","Mil design; Kazan and Ulan-Ude plants"],
- ["Tanks","T-90","T-90","Russia","Uralvagonzavod"],
- ["Armoured fighting vehicles","BTR-80","BTR-80","Soviet Union","Arzamas Machine-Building Plant"],
- ["Artillery","CAESAr","CAESAR self-propelled howitzer","France","KNDS France (formerly Nexter)"],
- ["Missiles","BrahMos","BrahMos","India / Russia","BrahMos Aerospace"],
- ["Aircraft carriers","Nimitz class","Nimitz-class aircraft carrier","United States","Newport News Shipbuilding"],
- ["Submarines","Type 039A","Type 039A submarine","China","Chinese state shipyards"],
- ["Destroyers","Arleigh Burke class","Arleigh Burke-class destroyer","United States","Bath Iron Works; Ingalls"],
- ["Frigates","Type 054A","Type 054A frigate","China","Chinese state shipyards"],
- ["Drones","Bayraktar TB2","Baykar Bayraktar TB2","Turkey","Baykar"]
-];
+
+const EQUIPMENT = [
+  ["Fighter aircraft", "F-16 Fighting Falcon", "General Dynamics F-16 Fighting Falcon", "United States", "General Dynamics / Lockheed Martin"],
+  ["Bombers", "B-52 Stratofortress", "Boeing B-52 Stratofortress", "United States", "Boeing"],
+  ["Transport aircraft", "C-130J Super Hercules", "Lockheed Martin C-130J Super Hercules", "United States", "Lockheed Martin"],
+  ["Helicopters", "Mi-17", "Mil Mi-17", "Soviet Union / Russia", "Mil design bureau"],
+  ["Tanks", "T-90", "T-90", "Russia", "Uralvagonzavod"],
+  ["Armoured fighting vehicles", "BTR-80", "BTR-80", "Soviet Union", "Arzamas Machine-Building Plant"],
+  ["Artillery", "CAESAR", "CAESAR self-propelled howitzer", "France", "KNDS France"],
+  ["Missiles", "BrahMos", "BrahMos", "India / Russia", "BrahMos Aerospace"],
+  ["Aircraft carriers", "Nimitz class", "Nimitz-class aircraft carrier", "United States", "Newport News Shipbuilding"],
+  ["Submarines", "Type 039A", "Type 039A submarine", "China", "Chinese shipyards"],
+  ["Destroyers", "Arleigh Burke class", "Arleigh Burke-class destroyer", "United States", "Bath Iron Works / Ingalls"],
+  ["Frigates", "Type 054A", "Type 054A frigate", "China", "Chinese shipyards"],
+  ["Drones", "Bayraktar TB2", "Baykar Bayraktar TB2", "Türkiye", "Baykar"]
+].map(([category, name, wikiTitle, origin, manufacturer]) => ({
+  category, name, wikiTitle, origin, manufacturer
+}));
+
 const UPDATES = [
- ["27 April 2026","Defence budgets","SIPRI: world military spending reached $2,887 billion in 2025",SIPRI],
- ["24 February 2026","International security","IISS published The Military Balance 2026","https://books.google.com/books?id=hJvEEQAAQBAJ"]
+  {
+    date: "27 April 2026",
+    category: "Defence budgets",
+    title: "SIPRI: world military expenditure reached US$2,887 billion in 2025",
+    url: SOURCES.sipri
+  },
+  {
+    date: "24 February 2026",
+    category: "International security",
+    title: "The Military Balance 2026",
+    url: "https://www.iiss.org/publications/the-military-balance/"
+  }
 ];
 
-// ===== Helpers =====
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const NA = '<span class="na">Data unavailable</span>';
-const fmt = (k, d) => !d ? NA : k === "budget" ? `US$${d.v} billion` : `${d.v.toLocaleString("en-US")} personnel`;
-const source = d => d ? `<small class="src"><a href="${d.url}" target="_blank" rel="noopener">${d.label}</a>. Data: ${d.year}. Checked: ${d.checked}</small>` : "";
-const wikiLink = t => "https://en.wikipedia.org/wiki/" + encodeURIComponent(t.replace(/ /g, "_"));
+const MCPI_WEIGHTS = {
+  manpower: 0.15,
+  airpower: 0.20,
+  landForces: 0.20,
+  navalForces: 0.15,
+  defenceExpenditure: 0.15,
+  logisticsGeography: 0.10,
+  naturalResources: 0.05
+};
 
-// ===== Wikipedia, with caching and timeout =====
-const cache = new Map();
-async function getJSON(url) {
-  if (cache.has(url)) return cache.get(url);
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
-  try {
-    const r = await fetch(url, {signal: ctl.signal});
-    if (!r.ok) throw new Error(r.status);
-    const data = await r.json();
-    cache.set(url, data);
-    return data;
-  } finally { clearTimeout(t); }
+const $ = id => document.getElementById(id);
+const escapeHTML = value => String(value).replace(/[&<>"']/g, ch => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[ch]));
+const unavailable = '<span class="na">Data unavailable</span>';
+const wikiURL = title => "https://en.wikipedia.org/wiki/" + encodeURIComponent(title.replace(/ /g, "_"));
+
+function formatMetric(key, datum) {
+  if (!datum || datum.value === null || datum.value === undefined || !Number.isFinite(Number(datum.value))) {
+    return unavailable;
+  }
+  const value = Number(datum.value);
+  if (key === "budget") return `US$${value.toLocaleString("en-US", { maximumFractionDigits: 1 })} billion`;
+  return `${value.toLocaleString("en-US")} ${key === "active" || key === "reserve" ? "people" : "units"}`;
 }
-async function showSummary(el, title) {
-  el.dataset.title = title;
-  el.innerHTML = "<p>Loading from Wikipedia…</p>";
+
+function sourceMarkup(datum) {
+  if (!datum) return "";
+  return `<small class="src"><a href="${escapeHTML(datum.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(datum.label)}</a>. Reporting: ${escapeHTML(datum.year)}. Checked: ${escapeHTML(datum.checked)}.</small>`;
+}
+
+function renderFeatured() {
+  const totalCountries = COUNTRIES.length;
+  const figures = [
+    { label: "Countries in this dataset", value: totalCountries, note: "Starter dataset; not global coverage" },
+    { label: "Metrics tracked", value: FIELDS.length, note: "Includes fields currently unavailable" },
+    { label: "Equipment reference entries", value: EQUIPMENT.length, note: "Reference catalogue, not national inventories" }
+  ];
+  $("featured").innerHTML = figures.map(item => `
+    <article class="stat-card">
+      <span class="big">${item.value}</span>
+      <strong>${escapeHTML(item.label)}</strong>
+      <small class="meta">${escapeHTML(item.note)}</small>
+    </article>`).join("");
+}
+
+let sortState = { key: "name", direction: 1 };
+
+function renderTable() {
+  const query = ($("filter").value || "").trim().toLowerCase();
+  const region = $("region").value;
+  const rows = COUNTRIES.filter(country =>
+    country.name.toLowerCase().includes(query) && (!region || country.region === region)
+  ).sort((a, b) => {
+    if (sortState.key === "name") return sortState.direction * a.name.localeCompare(b.name);
+    const av = a[sortState.key]?.value;
+    const bv = b[sortState.key]?.value;
+    if (av == null && bv == null) return 0;
+    if (av == null) return 1;
+    if (bv == null) return -1;
+    return sortState.direction * (Number(av) - Number(bv));
+  });
+
+  const headers = [["name", "Country"], ...FIELDS.slice(0, 3)];
+  $("table").innerHTML = `
+    <thead><tr>${headers.map(([key, label]) => `
+      <th scope="col"><button type="button" data-sort="${key}" aria-label="Sort by ${escapeHTML(label)}">${escapeHTML(label)}${sortState.key === key ? (sortState.direction === 1 ? " ↑" : " ↓") : ""}</button></th>
+    `).join("")}</tr></thead>
+    <tbody>${rows.length ? rows.map(country => `
+      <tr>
+        <th scope="row">${country.flag} ${escapeHTML(country.name)}</th>
+        <td>${formatMetric("budget", country.budget)}${sourceMarkup(country.budget)}</td>
+        <td>${formatMetric("active", country.active)}${sourceMarkup(country.active)}</td>
+        <td>${formatMetric("reserve", country.reserve)}${sourceMarkup(country.reserve)}</td>
+      </tr>`).join("") : `<tr><td colspan="4">No countries match your filter.</td></tr>`}
+    </tbody>`;
+}
+
+function populateControls() {
+  const regions = [...new Set(COUNTRIES.map(c => c.region))].sort();
+  $("region").innerHTML = '<option value="">All regions</option>' + regions.map(r =>
+    `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join("");
+
+  const options = COUNTRIES.map(c =>
+    `<option value="${escapeHTML(c.code)}">${c.flag} ${escapeHTML(c.name)}</option>`).join("");
+  $("a").innerHTML = options;
+  $("b").innerHTML = options;
+  $("a").value = COUNTRIES[0]?.code || "";
+  $("b").value = COUNTRIES.find(c => c.code === "IN")?.code || COUNTRIES[1]?.code || "";
+}
+
+function renderDirectory() {
+  $("directory").innerHTML = COUNTRIES.map(country => `
+    <article class="country-card">
+      <h3>${country.flag} ${escapeHTML(country.name)}</h3>
+      <p class="meta">${escapeHTML(country.region)}</p>
+      <p>Defence expenditure: <strong>${formatMetric("budget", country.budget)}</strong></p>
+      <button type="button" data-country="${escapeHTML(country.code)}">View profile</button>
+    </article>`).join("");
+}
+
+function renderProfile(code) {
+  const country = COUNTRIES.find(c => c.code === code);
+  if (!country) return;
+  $("profile").innerHTML = `
+    <article class="result-card">
+      <h3>${country.flag} ${escapeHTML(country.name)}</h3>
+      <p class="meta">${escapeHTML(country.region)}</p>
+      ${FIELDS.map(([key, label]) => `
+        <div class="profile-metric"><strong>${escapeHTML(label)}:</strong> ${formatMetric(key, country[key])}${sourceMarkup(country[key])}</div>
+      `).join("")}
+      <p><a href="${wikiURL(country.name)}" target="_blank" rel="noopener noreferrer">Read the ${escapeHTML(country.name)} article on English Wikipedia</a></p>
+    </article>`;
+}
+
+function renderComparison() {
+  const first = COUNTRIES.find(c => c.code === $("a").value);
+  const second = COUNTRIES.find(c => c.code === $("b").value);
+  if (!first || !second) {
+    $("comparison").innerHTML = `<p class="na">Choose two countries to compare.</p>`;
+    return;
+  }
+  const makeSide = country => `
+    <div class="compare-country">
+      <h3>${country.flag} ${escapeHTML(country.name)}</h3>
+      ${FIELDS.map(([key, label]) => `
+        <div class="compare-row">
+          <strong>${escapeHTML(label)}</strong>
+          <span class="compare-value">${formatMetric(key, country[key])}${sourceMarkup(country[key])}</span>
+        </div>`).join("")}
+    </div>`;
+  $("comparison").innerHTML = `<div class="comparison-grid">${makeSide(first)}${makeSide(second)}</div>`;
+}
+
+function renderEquipment() {
+  const query = ($("eqSearch").value || "").trim().toLowerCase();
+  const category = $("eqCat").value;
+  const items = EQUIPMENT.filter(item =>
+    (!category || item.category === category) &&
+    [item.name, item.category, item.origin, item.manufacturer].join(" ").toLowerCase().includes(query)
+  );
+  $("eqList").innerHTML = items.length ? items.map((item, index) => `
+    <article class="equipment-card">
+      <p class="eyebrow">${escapeHTML(item.category)}</p>
+      <h3>${escapeHTML(item.name)}</h3>
+      <p class="meta">Origin: ${escapeHTML(item.origin)}</p>
+      <p class="meta">Manufacturer: ${escapeHTML(item.manufacturer)}</p>
+      <button type="button" data-equipment="${EQUIPMENT.indexOf(item)}">Read overview</button>
+    </article>`).join("") : `<p>No equipment entries match your search.</p>`;
+}
+
+function showEquipment(index) {
+  const item = EQUIPMENT[index];
+  if (!item) return;
+  $("eqDetail").innerHTML = `
+    <article class="result-card">
+      <h3>${escapeHTML(item.name)}</h3>
+      <p><strong>Category:</strong> ${escapeHTML(item.category)}</p>
+      <p><strong>Origin:</strong> ${escapeHTML(item.origin)}</p>
+      <p><strong>Manufacturer:</strong> ${escapeHTML(item.manufacturer)}</p>
+      <p><a href="${wikiURL(item.wikiTitle)}" target="_blank" rel="noopener noreferrer">Read the public reference article</a></p>
+      <small class="meta">This is a general reference entry. It does not represent a verified inventory count or operational assessment.</small>
+    </article>`;
+}
+
+function renderUpdates() {
+  $("updates").innerHTML = UPDATES.map(item => `
+    <article class="update-card">
+      <p class="eyebrow">${escapeHTML(item.category)}</p>
+      <h3>${escapeHTML(item.title)}</h3>
+      <p class="meta">${escapeHTML(item.date)}</p>
+      <a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">Open publication</a>
+    </article>`).join("");
+}
+
+/* Wikipedia REST summary search: used for contextual discovery, not as a
+   source of unverified numerical military statistics. */
+const requestCache = new Map();
+async function fetchJSON(url) {
+  if (requestCache.has(url)) return requestCache.get(url);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 9000);
   try {
-    const d = await getJSON("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title));
-    if (el.dataset.title !== title) return;
-    el.innerHTML = (d.thumbnail ? `<img src="${esc(d.thumbnail.source)}" alt="${esc(d.title)}" loading="lazy">` : "") +
-      `<p>${esc(d.extract || "No summary available.")}</p><p><a href="${wikiLink(title)}" target="_blank" rel="noopener">Read on Wikipedia and check image licence</a></p>`;
-  } catch {
-    if (el.dataset.title === title) el.innerHTML = `<p>Wikipedia could not be reached. Check your connection or <a href="${wikiLink(title)}" target="_blank" rel="noopener">open the article</a>.</p>`;
+    const response = await fetch(url, { signal: controller.signal, headers: { "Accept": "application/json" } });
+    if (!response.ok) throw new Error(`Request failed (${response.status})`);
+    const data = await response.json();
+    requestCache.set(url, data);
+    return data;
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
-// ===== Statistics table =====
-let sort = {key:"name", dir:1};
-function renderTable() {
-  const term = $("filter").value.trim().toLowerCase(), region = $("region").value;
-  const rows = COUNTRIES.filter(c => c.name.toLowerCase().includes(term) && (!region || c.region === region))
-    .sort((a, b) => {
-      if (sort.key === "name") return sort.dir * a.name.localeCompare(b.name);
-      const x = a[sort.key]?.v, y = b[sort.key]?.v;
-      if (x == null || y == null) return (x == null) - (y == null);
-      return sort.dir * (x - y);
-    });
-  const cols = [["name","Country"],["budget","Expenditure"],["active","Active"],["aircraft","Aircraft"],["land","Land forces"],["vessels","Naval forces"]];
-  $("table").innerHTML = "<thead><tr>" + cols.map(([k, l]) => `<th aria-sort="${sort.key === k ? (sort.dir > 0 ? "ascending" : "descending") : "none"}"><button data-sort="${k}">${l} ↕</button></th>`).join("") + "</tr></thead><tbody>" +
-    (rows.map(c => `<tr><td>${c.flag} <a href="#countries" data-country="${c.code}">${c.name}</a></td>` +
-      cols.slice(1).map(([k]) => `<td>${fmt(k, c[k])}${source(c[k])}</td>`).join("") + "</tr>").join("") ||
-      '<tr><td colspan="6">No country matches. Clear the filter to see all.</td></tr>') + "</tbody>";
-}
-
-// ===== Profiles =====
-function showProfile(code) {
-  const c = COUNTRIES.find(x => x.code === code);
-  const search = q => `<a href="https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(c.name + " " + q)}" target="_blank" rel="noopener">Search Wikipedia</a>`;
-  $("profile").innerHTML = `<div class="card"><h3>${c.flag} ${c.name}</h3><div id="intro"></div>
-   <div class="scroll"><table>${FIELDS.map(([k, l]) => `<tr><th>${l}</th><td>${fmt(k, c[k])}${source(c[k])}</td></tr>`).join("")}</table></div>
-   <ul>${["Army","Navy","Air Force","Defence industry","Military equipment","Military news"].map(t => `<li>${t}: ${search(t)}</li>`).join("")}</ul></div>`;
-  showSummary($("intro"), c.name);
-}
-
-// ===== Comparison =====
-function renderComparison() {
-  const a = COUNTRIES.find(c => c.code === $("a").value), b = COUNTRIES.find(c => c.code === $("b").value);
-  if (a === b) { $("comparison").innerHTML = "<p>Choose two different countries.</p>"; return; }
-  const cell = (c, k, max) => `<td>${fmt(k, c[k])}${c[k] ? `<div class="track" aria-hidden="true"><i style="width:${max ? c[k].v / max * 100 : 0}%"></i></div>` : ""}${source(c[k])}</td>`;
-  $("comparison").innerHTML = `<div class="scroll"><table><tr><th>Measure</th><th>${a.flag} ${a.name}</th><th>${b.flag} ${b.name}</th></tr>` +
-    FIELDS.map(([k, l]) => { const max = Math.max(a[k]?.v || 0, b[k]?.v || 0); return `<tr><th>${l}</th>${cell(a, k, max)}${cell(b, k, max)}</tr>`; }).join("") + "</table></div>";
-}
-
-// ===== Equipment =====
-function renderEquipment() {
-  const term = $("eqSearch").value.trim().toLowerCase(), cat = $("eqCat").value;
-  $("eqList").innerHTML = EQUIPMENT.map((e, i) => ({e, i}))
-    .filter(({e}) => (!cat || e[0] === cat) && e.join(" ").toLowerCase().includes(term))
-    .map(({e, i}) => `<article class="card"><h3>${e[1]}</h3><span class="meta">${e[0]}<br>Origin: ${e[3]}<br>Maker: ${e[4]}</span><button class="alt" data-eq="${i}">View details</button></article>`).join("") || "<p>No equipment matches your search.</p>";
-}
-
-// ===== Site search =====
-async function siteSearch(ev) {
-  ev.preventDefault();
-  const q = $("q").value.trim(), box = $("results");
-  if (!q) return;
-  const local = COUNTRIES.filter(c => c.name.toLowerCase().includes(q.toLowerCase()))
-    .map(c => `<li><a href="#countries" data-country="${c.code}">${c.name} profile</a></li>`).join("");
-  box.innerHTML = `<ul>${local}</ul><p>Searching Wikipedia…</p>`;
+async function runSearch(event) {
+  event.preventDefault();
+  const query = $("q").value.trim();
+  if (!query) return;
+  $("results").innerHTML = `<p class="meta">Searching English Wikipedia…</p>`;
   try {
-    const d = await getJSON("https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=5&srsearch=" + encodeURIComponent(q));
-    const hits = d.query.search.map(h => `<li><a href="${wikiLink(h.title)}" target="_blank" rel="noopener">${esc(h.title)}</a> (Wikipedia)</li>`).join("");
-    box.innerHTML = local || hits ? `<ul>${local}${hits}</ul>` : "<p>Nothing found. Try another spelling.</p>";
-  } catch { box.innerHTML = `<ul>${local}</ul><p>Wikipedia search failed. Check your connection and try again.</p>`; }
+    const url = `https://en.wikipedia.org/w/rest.php/v1/search/page?q=${encodeURIComponent(query)}&limit=5`;
+    const data = await fetchJSON(url);
+    const pages = data.pages || [];
+    if (!pages.length) {
+      $("results").innerHTML = `<p>No matching Wikipedia pages were found. Try a different search phrase.</p>`;
+      return;
+    }
+    $("results").innerHTML = pages.map(page => `
+      <article class="result-card">
+        <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(page.key)}" target="_blank" rel="noopener noreferrer">${escapeHTML(page.title)}</a>
+        <p>${escapeHTML(page.description || page.excerpt || "Open the article for details.")}</p>
+      </article>`).join("");
+  } catch (error) {
+    $("results").innerHTML = `<p role="status">Search is temporarily unavailable. You can <a href="https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(query)}" target="_blank" rel="noopener noreferrer">search Wikipedia directly</a>.</p>`;
+  }
 }
 
-// ===== Rewarded ad (Google Publisher Tag) =====
-// The thank-you appears only after Google fires rewardedSlotGranted.
-function watchAd() {
-  const status = $("adStatus"), btn = $("adBtn");
-  if (!CONFIG.AD_UNIT) { status.textContent = "Ads are not set up yet (publisher ad unit required). No ad was shown."; return; }
-  btn.disabled = true; status.textContent = "Loading advertisement…";
-  let slot, granted = false, ready = false, timer;
-  const listeners = [];
-  const done = msg => {
-    clearTimeout(timer); btn.disabled = false; status.innerHTML = msg;
-    listeners.forEach(([n, f]) => googletag.pubads().removeEventListener(n, f));
-    if (slot) googletag.destroySlots([slot]);
-  };
-  const run = () => googletag.cmd.push(() => {
-    slot = googletag.defineOutOfPageSlot(CONFIG.AD_UNIT, googletag.enums.OutOfPageFormat.REWARDED);
-    if (!slot) return done("Rewarded ads are not supported on this page or device.");
-    slot.addService(googletag.pubads());
-    const on = (n, f) => { const h = e => e.slot === slot && f(e); googletag.pubads().addEventListener(n, h); listeners.push([n, h]); };
-    on("rewardedSlotReady", e => { ready = true; clearTimeout(timer); e.makeRewardedVisible(); });
-    on("rewardedSlotGranted", () => { granted = true; });
-    on("rewardedSlotClosed", () => done(granted ? "<strong>Thank You for Supporting Military Clash!</strong><br>Your support helps us keep this platform growing. We truly appreciate it." : "The ad was closed before completion."));
-    timer = setTimeout(() => ready || done("No ad is available right now. Please try later."), 10000);
-    googletag.enableServices();
-    googletag.display(slot);
+function setupSupport() {
+  const donate = $("donate");
+  if (CONFIG.SUPPORT_URL && /^https:\/\/[^ ]+$/i.test(CONFIG.SUPPORT_URL)) {
+    donate.href = CONFIG.SUPPORT_URL;
+    donate.hidden = false;
+  }
+  $("adBtn").addEventListener("click", () => {
+    $("adStatus").textContent = CONFIG.SUPPORT_URL
+      ? "Use the voluntary support link beside this button. No advertisement is played by this website."
+      : "No ad network or payment service is connected. Add a trusted support URL in CONFIG.SUPPORT_URL in script.js if you want to enable voluntary support.";
   });
-  window.googletag = window.googletag || {cmd: []};
-  if (googletag.apiReady) return run();
-  const s = document.createElement("script");
-  s.src = "https://securepubads.g.doubleclick.net/tag/js/gpt.js";
-  s.onerror = () => { btn.disabled = false; status.textContent = "The ad could not load. It may be blocked."; s.remove(); };
-  s.onload = run;
-  document.head.append(s);
 }
 
-// ===== Start =====
-const options = list => list.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
-$("region").innerHTML = options([["","All regions"], ...[...new Set(COUNTRIES.map(c => c.region))].map(r => [r, r])]);
-$("eqCat").innerHTML = options([["","All categories"], ...EQUIPMENT.map(e => [e[0], e[0]])]);
-$("a").innerHTML = $("b").innerHTML = options(COUNTRIES.map(c => [c.code, c.name]));
-$("a").value = "BD"; $("b").value = "IN";
-$("directory").innerHTML = COUNTRIES.map(c => `<button class="alt" data-country="${c.code}">${c.flag} ${c.name}</button>`).join("");
-$("featured").innerHTML = [["US$2,887 billion","World military spending, 2025"],["US$954 billion","United States spending, 2025"],["US$3.8 billion","Bangladesh spending, 2025"]]
-  .map(([n, l], i) => `<div class="card"><span class="big">${n}</span>${l}<small class="src"><a href="${i === 2 ? ORBIS : SIPRI}" target="_blank" rel="noopener">${i === 2 ? "SIPRI via Orbis" : "SIPRI"}</a></small></div>`).join("");
-$("updates").innerHTML = UPDATES.map(([d, c, t, u]) => `<article class="card"><span class="meta">${d} · ${c}</span><h3>${t}</h3><a href="${u}" target="_blank" rel="noopener">Original source</a></article>`).join("");
-if (CONFIG.SUPPORT_URL) { $("donate").href = CONFIG.SUPPORT_URL; $("donate").hidden = false; }
-if (CONFIG.CONTACT_EMAIL) $("contactText").innerHTML = `<a href="mailto:${esc(CONFIG.CONTACT_EMAIL)}">${esc(CONFIG.CONTACT_EMAIL)}</a>`;
-renderTable(); renderComparison(); renderEquipment();
+function setupEvents() {
+  $("menu").addEventListener("click", () => {
+    const isOpen = $("nav").classList.toggle("open");
+    $("menu").setAttribute("aria-expanded", String(isOpen));
+  });
+  $("nav").addEventListener("click", event => {
+    if (event.target.closest("a")) {
+      $("nav").classList.remove("open");
+      $("menu").setAttribute("aria-expanded", "false");
+    }
+  });
+  $("filter").addEventListener("input", renderTable);
+  $("region").addEventListener("change", renderTable);
+  $("table").addEventListener("click", event => {
+    const button = event.target.closest("[data-sort]");
+    if (!button) return;
+    const key = button.dataset.sort;
+    sortState = { key, direction: sortState.key === key ? -sortState.direction : 1 };
+    renderTable();
+  });
+  $("directory").addEventListener("click", event => {
+    const button = event.target.closest("[data-country]");
+    if (button) {
+      renderProfile(button.dataset.country);
+      $("profile").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  });
+  $("a").addEventListener("change", renderComparison);
+  $("b").addEventListener("change", renderComparison);
+  $("eqSearch").addEventListener("input", renderEquipment);
+  $("eqCat").addEventListener("change", renderEquipment);
+  $("eqList").addEventListener("click", event => {
+    const button = event.target.closest("[data-equipment]");
+    if (button) showEquipment(Number(button.dataset.equipment));
+  });
+  $("searchForm").addEventListener("submit", runSearch);
+}
 
-$("filter").oninput = $("region").onchange = renderTable;
-$("a").onchange = $("b").onchange = renderComparison;
-$("eqSearch").oninput = $("eqCat").onchange = renderEquipment;
-$("searchForm").onsubmit = siteSearch;
-$("adBtn").onclick = watchAd;
-$("menu").onclick = () => $("menu").setAttribute("aria-expanded", $("nav").classList.toggle("open"));
-document.addEventListener("click", e => {
-  const t = e.target.closest("[data-country],[data-sort],[data-eq],nav a");
-  if (!t) return;
-  if (t.dataset.country) { showProfile(t.dataset.country); $("profile").scrollIntoView(); e.preventDefault(); }
-  else if (t.dataset.sort) { sort = {key:t.dataset.sort, dir: sort.key === t.dataset.sort ? -sort.dir : 1}; renderTable(); }
-  else if (t.dataset.eq) {
-    const q = EQUIPMENT[t.dataset.eq];
-    $("eqDetail").innerHTML = `<div class="card"><h3>${q[1]}</h3><p>Introduction year, specifications and operators: see the source article.</p><div id="eqText"></div></div>`;
-    showSummary($("eqText"), q[2]); $("eqDetail").scrollIntoView();
-  } else { $("nav").classList.remove("open"); $("menu").setAttribute("aria-expanded", "false"); }
-});
+function init() {
+  $("year").textContent = new Date().getFullYear();
+  renderFeatured();
+  populateControls();
+  renderTable();
+  renderDirectory();
+  renderComparison();
+  renderEquipment();
+  renderUpdates();
+  setupSupport();
+  setupEvents();
+
+  const categories = [...new Set(EQUIPMENT.map(item => item.category))].sort();
+  $("eqCat").innerHTML = '<option value="">All categories</option>' + categories.map(category =>
+    `<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`).join("");
+  renderEquipment();
+
+  if (COUNTRIES[0]) renderProfile(COUNTRIES[0].code);
+}
+
+document.addEventListener("DOMContentLoaded", init);
